@@ -80,11 +80,19 @@ fn shell(line: &str) -> Command {
     }
 }
 
-/// Kills a process and, on Windows, everything it started.
+/// Kills a process and everything it started: on Windows the tree, on Unix the process group
+/// (the child leads one when it was spawned with `lead_group`; otherwise only the child dies).
 pub fn kill_tree(child: &mut Child) {
     if cfg!(windows) {
         let _ = Command::new("taskkill")
             .args(["/PID", &child.id().to_string(), "/T", "/F"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    } else {
+        // `npx vite preview` is npx plus a vite child: killing npx alone leaves the server running
+        let _ = Command::new("kill")
+            .args(["-KILL", "--", &format!("-{}", child.id())])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status();
@@ -96,6 +104,13 @@ pub fn kill_tree(child: &mut Child) {
 /// Runtime placeholders in a stack's or spec's commands: {root}, {exe}, {python}.
 pub fn expand(s: &str, root: &Path) -> String {
     s.replace("{root}", &slashes(root)).replace("{exe}", std::env::consts::EXE_SUFFIX).replace("{python}", &python())
+}
+
+/// Makes the child the leader of its own process group, so `kill_tree` can take its children too.
+pub fn lead_group(cmd: &mut Command) -> &mut Command {
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(cmd, 0);
+    cmd
 }
 
 pub fn python() -> String {

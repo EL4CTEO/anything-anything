@@ -261,7 +261,7 @@ pub fn start(root: &Path, run: &Run, log: &Path) -> Result<Server> {
         std::fs::create_dir_all(parent)?;
     }
     let file = std::fs::File::create(log)?;
-    let child = util::command(&argv)
+    let child = util::lead_group(&mut util::command(&argv))
         .current_dir(root)
         .envs(env_of(run, root, Some(port)))
         .stdin(Stdio::null())
