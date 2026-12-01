@@ -20,7 +20,8 @@ pub fn report(r: &Report) {
         ui::ok(ui::bold(format!("{} works: every gate passes, {}/{} examples", r.name, r.passed(), r.examples.len())));
     } else {
         let failing: Vec<&str> = r.failing().map(|g| g.name.as_str()).collect();
-        ui::error(ui::bold(format!("{}: {} failing ({})", r.name, failing.len(), failing.join(", "))));
+        let name = if r.name.is_empty() { "this folder" } else { r.name.as_str() };
+        ui::error(ui::bold(format!("{name}: {} failing ({})", failing.len(), failing.join(", "))));
         for g in r.failing() {
             ui::line(format!("\n  {}", ui::bold(&g.name)));
             for l in g.detail.lines().take(25) {

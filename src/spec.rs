@@ -3,7 +3,7 @@
 
 use crate::names;
 use crate::stack::StackDef;
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -245,8 +245,13 @@ impl Spec {
 
     pub fn load(root: &Path) -> Result<Spec> {
         let path = root.join(FILE);
-        let text = std::fs::read_to_string(&path)
-            .with_context(|| format!("no {FILE} in {}: run anything-anything new first", root.display()))?;
+        let text = match std::fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                bail!("no {FILE} in {}: run anything-anything new first", root.display())
+            }
+            Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
+        };
         Spec::parse(&text)
     }
 

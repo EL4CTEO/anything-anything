@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- A folder without `anything.toml` says so plainly, without the OS error appended; `verify` there names the folder instead of printing an empty name.
+- `hub`: the built-in list (used offline) is refreshed, and `scripts/hub-snapshot.py` regenerates it.
+
 ## 0.2.0
 
 - `verify --example <text>` (`-e`, repeatable): re-run only the examples whose names match. Also on the MCP tool (`anything_verify` `examples`). Partial runs aren't saved as the last verify.
