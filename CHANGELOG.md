@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Fix: `verify` on the `web` stack failed on Linux and macOS ("Found another Vite preview process"): stopping the server killed `npx` but left `vite preview` running. It now stops the whole process group.
+
 ## 0.3.0
 
 - A folder without `anything.toml` says so plainly, without the OS error appended; `verify` there names the folder instead of printing an empty name.
